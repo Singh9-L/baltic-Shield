@@ -21,7 +21,7 @@ class OllamaClient:
         payload={"model":model,"prompt":prompt,"stream":False,"options":{"temperature":temperature,"num_predict":max_tokens}}
         if system: payload["system"]=system
         try:
-            r=requests.post(f"{OLLAMA_BASE}/api/generate",json=payload,timeout=120);r.raise_for_status();return r.json().get("response","").strip()
+            r=requests.post(f"{OLLAMA_BASE}/api/generate",json=payload,timeout=300);r.raise_for_status();return r.json().get("response","").strip()
         except requests.Timeout: return "[ERROR] Timeout"
         except requests.ConnectionError: return "[ERROR] Ollama unreachable"
         except Exception as e: return f"[ERROR] {e}"
