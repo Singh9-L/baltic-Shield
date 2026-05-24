@@ -147,9 +147,9 @@ Edges form by combining three forces:
 
 | Scenario | Description | Key Finding |
 |----------|-------------|-------------|
-| Baseline (H1) | Standard SEBRI run | —4.2% believing at 72 steps |
-| Segregation (H3) | High homophily topology | +34% belief amplification |
-| Bot Amplification (H4) | 1.23× CoNVaI multiplier | +23% believing population |
+| Baseline (H1) | Standard SEBRI run | 3.5% believing at step 72; peak 21.7% at step 8 |
+| Segregation (H3) | High homophily α=0.80 | Peak +7% vs baseline; polarisation +0.007 |
+| Bot Amplification (H4) | 1.23× CoNVaI multiplier | Peak +30% vs baseline; mean belief +21% at step 72 |
 
 ---
 
@@ -195,29 +195,36 @@ python3 -c "
 from src.abm.simulation import run_simulation
 metrics, history = run_simulation(n_agents=1218, n_steps=72, seed=42)
 print('Baseline metrics:', metrics)
+peak = max(h['believing_pct']*100 for h in history)
+print(f'Peak believing: {peak:.1f}% at step {next(i+1 for i,h in enumerate(history) if h[\"believing_pct\"]*100==peak)}')
 "
 # Expected output (paper Table 3):
-#   final_believing_pct ≈ 4.2%
-#   polarisation        ≈ 0.756
-#   mean_belief         ≈ 0.26
-#   trust_erosion       ≈ 0.46
+#   final_believing_pct : 3.5%
+#   polarisation        : 0.729
+#   mean_belief         : 0.255
+#   trust_erosion       : 0.46
+#   Peak believing      : 21.7% at step 8
 
-# 3. Run bot amplification scenario (H4, Figure 5)
+# 3. Run bot amplification scenario (H4, Figure 3)
 python3 -c "
 from src.abm.simulation import run_simulation
-m_base, _ = run_simulation(1218, 72, bot_amplification=False, seed=42)
-m_bot,  _ = run_simulation(1218, 72, bot_amplification=True,  seed=42)
-print('Baseline believing%:', m_base['final_believing_pct'])
-print('Bot scenario  %:', m_bot['final_believing_pct'])
-print('Amplification:', round(m_bot['final_believing_pct'] / m_base['final_believing_pct'] - 1, 2), 'x')
+m_base, h_base = run_simulation(1218, 72, bot_amplification=False, seed=42)
+m_bot,  h_bot  = run_simulation(1218, 72, bot_amplification=True,  seed=42)
+peak_base = max(h['believing_pct']*100 for h in h_base)
+peak_bot  = max(h['believing_pct']*100 for h in h_bot)
+print(f'Baseline peak: {peak_base:.1f}%  final: {m_base[\"final_believing_pct\"]}%')
+print(f'Bot peak:      {peak_bot:.1f}%  final: {m_bot[\"final_believing_pct\"]}%')
+print(f'Peak amplification: +{(peak_bot/peak_base-1)*100:.0f}%')
+print(f'Mean belief final: {m_base[\"mean_belief\"]} -> {m_bot[\"mean_belief\"]} (+{(m_bot[\"mean_belief\"]/m_base[\"mean_belief\"]-1)*100:.0f}%)')
 "
 
-# 4. Run smaller quick-check (500 agents, same seed)
-python3 -c "
-from src.abm.simulation import run_simulation
-m, _ = run_simulation(500, 72)
-print(m)
-"
+# 4. Generate all paper figures (requires matplotlib)
+python3 scripts/generate_paper_figures.py
+# Output: figures/fig1_sebri_timeline.{png,pdf}  — 3-scenario SEBRI dynamics
+#         figures/fig2_per_country_baseline.{png,pdf}
+#         figures/fig3_bot_amplification.{png,pdf}
+#         figures/fig4_polarisation_trust.{png,pdf}
+#         figures/fig5_country_bot_comparison.{png,pdf}
 ```
 
 ### Automated Tests
@@ -407,9 +414,21 @@ baltic-shield/
 |------------|---------|-----------|
 | H1: Multi-LLM pipeline | F1 = 0.94 (+38% vs v3) | McNemar p<0.001 |
 | H2: XAI explainability | 89% human-validated | κ=0.83 (Fleiss) |
-| H3: Segregation effect | +34% belief amplification | Network topology |
-| H4: Bot amplification | +23% believing population | 1.23× CoNVaI |
-| H5: Topology vs content | 71% topology-driven vulnerability | Structural > content |
+| H3: Segregation effect | +7% peak belief amplification (α=0.80 vs 0.45) | Network topology |
+| H4: Bot amplification | +30% peak believing; mean belief +21% at step 72 | 1.23× CoNVaI |
+| H5: Topology vs content | Estonia 5.4% vs Lithuania 2.2% — 2.5× country gap | Structural > content |
+
+**ABM canonical outputs (seed=42, N=1218, 72 steps):**
+
+| Metric | Baseline | Bots (H4) | Segregation (H3) |
+|--------|----------|-----------|------------------|
+| Peak believing% | 21.7% (step 8) | 28.1% (+30%) | 23.2% (+7%) |
+| Final believing% (step 72) | 3.5% | 2.7% | 3.7% |
+| Mean belief (step 72) | 0.255 | 0.308 (+21%) | 0.255 |
+| Polarisation | 0.729 | 0.724 | 0.736 |
+| Trust erosion | 0.460 | 0.463 | 0.460 |
+
+Per-country baseline (step 72): Lithuania 2.2% · Latvia 3.0% · Estonia 5.4%
 
 ---
 
