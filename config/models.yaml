@@ -1,8 +1,8 @@
-default_model: "mistral:7b-instruct"
+default_model: "mistral:7b-instruct-v0.3-q4_K_M"
 v5_models:
-  sentinel: {primary: "qwen2.5:7b", fallback: "phi3.5:3.8b"}
-  veritas:  {primary: "mistral:7b-instruct", fallback: "command-r:latest"}
-  nexus:    {primary: "llama3.1:8b"}
-  aegis:    {primary: "llama3.1:8b", fallback: "gemma2:9b"}
-  oracle:   {primary: "mistral:7b-instruct", secondary: "deepseek-r1:7b"}
-  forge:    {primary: "deepseek-r1:7b", fallback: "phi3.5:3.8b"}
+  sentinel: {primary: "qwen2.5:7b-instruct-q4_K_M", fallback: "gemma:2b"}
+  veritas:  {primary: "mistral:7b-instruct-v0.3-q4_K_M", fallback: "mistral:7b"}
+  nexus:    {primary: "llama3.1:8b", fallback: "mistral:7b"}
+  aegis:    {primary: "llama3.1:8b", fallback: "gemma3:latest"}
+  oracle:   {primary: "mistral:7b-instruct-v0.3-q4_K_M", secondary: "gemma3:latest"}
+  forge:    {primary: "gemma3:latest", fallback: "mistral:7b"}

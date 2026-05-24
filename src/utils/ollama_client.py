@@ -26,11 +26,16 @@ class OllamaClient:
         except requests.ConnectionError: return "[ERROR] Ollama unreachable"
         except Exception as e: return f"[ERROR] {e}"
     def generate_json(s,prompt,model=None,system=None,temperature=0.1):
-        if system: system+="\nRespond ONLY with valid JSON."
+        import re
+        if system: system+="\nRespond ONLY with valid JSON using double-quoted keys and string values."
         resp=s.generate(prompt,model=model,system=system,temperature=temperature)
         try:
             c=resp.strip()
             if c.startswith("```"): c=c.split("\n",1)[1].rsplit("```",1)[0].strip()
             if c.startswith("json"): c=c[4:].strip()
-            return json.loads(c)
+            try: return json.loads(c)
+            except json.JSONDecodeError:
+                # fix unquoted keys: {key: -> {"key":
+                fixed=re.sub(r'([{,]\s*)([A-Za-z_]\w*)(\s*:)',lambda m:f'{m.group(1)}"{m.group(2)}"{m.group(3)}',c)
+                return json.loads(fixed)
         except: return {"raw_response":resp,"parse_error":True}

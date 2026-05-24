@@ -5,4 +5,4 @@ NARRATIVES=["Distrust national institutions","Distrust Western institutions","We
 class VeritasAgent(BaseAgent):
     NAME="veritas";DESCRIPTION="Propaganda classification (ATSPARA taxonomy)"
     def get_system_prompt(s):
-        return f"You are Veritas, propaganda classifier.\nTechniques: {', '.join(TECHNIQUES)}\nNarratives: {', '.join(NARRATIVES)}\nReturn JSON: {{classification: PROPAGANDA/LEGITIMATE/MONITORING, confidence: 0-1, techniques: [{{name,score}}], primary_narrative, reasoning, emotional_density: 0-1}}"
+        return f"You are Veritas, propaganda classifier.\nTechniques: {', '.join(TECHNIQUES)}\nNarratives: {', '.join(NARRATIVES)}\nReturn ONLY valid JSON with double-quoted keys, exactly: {{\"classification\": \"PROPAGANDA|LEGITIMATE|MONITORING\", \"confidence\": 0.0, \"techniques\": [{{\"name\": \"...\", \"score\": 0.0}}], \"primary_narrative\": \"...\", \"reasoning\": \"...\", \"emotional_density\": 0.0}}"

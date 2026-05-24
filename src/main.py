@@ -7,9 +7,14 @@ def cli(): """Baltic Shield v5 — Privacy-First Propaganda Detection"""
 @click.option("--version",default="v5",type=click.Choice(["v3","v4","v5"]))
 def classify(text,version):
     """Classify text (requires Ollama)."""
+    import yaml, pathlib
     from src.utils.ollama_client import OllamaClient
     from src.agents.pipeline import Pipeline
-    Pipeline(OllamaClient(),version=version).run(text)
+    cfg_path = pathlib.Path(__file__).parent.parent/"config"/"models.yaml"
+    mc = yaml.safe_load(cfg_path.read_text()).get("v5_models",{}) if cfg_path.exists() else {}
+    model_config = {k: v.get("primary", v) if isinstance(v, dict) else v for k, v in mc.items()}
+    client = OllamaClient(default_model=yaml.safe_load(cfg_path.read_text()).get("default_model","mistral:7b") if cfg_path.exists() else "mistral:7b")
+    Pipeline(client, version=version, model_config=model_config).run(text)
 @cli.command()
 @click.option("--steps",default=72)
 @click.option("--agents",default=1218)
